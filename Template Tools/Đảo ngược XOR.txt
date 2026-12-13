@@ -1,4 +1,0 @@
-enc = [0x12, 0x34, 0x56]   # mảng hằng lấy từ IDA
-key = 0x42
-flag = ''.join(chr(c ^ key) for c in enc)
-print(flag)
