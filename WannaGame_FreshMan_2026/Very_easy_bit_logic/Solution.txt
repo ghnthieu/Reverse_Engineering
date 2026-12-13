@@ -1,0 +1,68 @@
+Flag: "W1{Luminous_twilight_valentine}"
+Solve:
+"#include <bits/stdc++.h>
+using namespace std;
+
+__int64 __fastcall mba_xor_3(unsigned __int8 a1, unsigned __int8 a2)
+{
+  return a2 & ~a1 | (unsigned int)(unsigned __int8)(~a2 & a1);
+}
+//unsigned char MASTER_KEY[5] = { '13h', '7', 'B', 'i' };
+//unsigned __int8 MASTER_KEY[4] = { 13h, 37h, 42h, 69h };
+unsigned __int8 MASTER_KEY[4] = { 0x13, 0x37, 0x42, 0x69 };
+
+__int64 __fastcall quantum_entropy_layer(unsigned __int8 a1, char a2)
+{
+  unsigned __int8 v2; // al
+  unsigned __int8 v3; // al
+  char v5; // [rsp+10h] [rbp-8h]
+  char v6; // [rsp+10h] [rbp-8h]
+
+  v2 = mba_xor_3(a1, (unsigned __int8)((69 * a2 + 31) ^ (8 * a2)));
+  v5 = (8 * v2) | (v2 >> 5);
+  if ( (((a2 + 1) * a2) & 1) != 0 )
+    v6 = mba_xor_3((unsigned __int8)~v5, (unsigned __int8)(13 * a2));
+  else
+    v6 = v5 + 90;
+  v3 = mba_xor_3((unsigned __int8)(((unsigned __int8)(v6 - 90) >> 3) | (32 * (v6 - 90))), MASTER_KEY[a2 & 3]);
+  return (unsigned __int8)mba_xor_3(v3, (unsigned __int8)((69 * a2 + 31) ^ (8 * a2)));
+}
+
+//unsigned char ENCRYPTED_BLOB[32] = { 'D', '6', '9', '%', 'f', 'Z', '+', '7', '|', 'B', '1', '6' , 
+//                     'g', '@', '+', '5', 'z', 'P', '*', '5', 'L', 'A', '#', '0', 'v', 'Y', '6', '}', 'R', '?'};
+
+unsigned __int8 ENCRYPTED_BLOB[31] = { 0x44, 0x6, 0x39, 0x25, 0x66, 0x5A, 0x2B, 0x7, 0x7C, 0x42, 0x31, 0x36 , 
+                     0x67, 0x40, 0x2B, 0x5, 0x7A, 0x50, 0x2A, 0x1D, 0x4C, 0x41, 0x23, 0x5, 0x76, 0x59, 0x36, 0x0, 0x7D, 0x52, 0x3F };
+
+    //W1{DN9%fZ+N|B16g@+NzP*NLA#NvY6}R?}
+    //W1{D_9%fZ+_|B16g@+_zP*_LA#_vY6}R?}
+    //W1{D69%fZ+7|B16g@+5zP*5LA#0vY6}R?}
+    //N = NONE
+__int64 __fastcall verify_flag(const char *s)
+{
+  unsigned __int64 i; // [rsp+20h] [rbp-10h]
+
+  if ( strlen(s) != 31 )
+    return 0LL;
+  for ( i = 0LL; i < 0x1F; ++i )
+  {
+    if ( (unsigned __int8)quantum_entropy_layer((unsigned __int8)s[i], (unsigned int)i) != ENCRYPTED_BLOB[i] )
+      return 0LL;
+  }
+  return 1LL;
+}
+
+int main() {
+
+    string ans = "W1{";
+    for (int i = 0LL; i < 0x1F; ++i ) for (int j = 0; j < 128; ++j) {
+        if ( (unsigned __int8)quantum_entropy_layer((unsigned __int8)((char) j), (unsigned int)i) == ENCRYPTED_BLOB[i] ) {
+            ans += (unsigned char) j;
+            break;
+        }
+    }
+    ans += '}';
+    cout << ans;
+
+    return 0;
+}"

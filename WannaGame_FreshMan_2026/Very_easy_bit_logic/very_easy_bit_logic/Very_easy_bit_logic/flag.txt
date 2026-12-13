@@ -1,0 +1,25 @@
+Giữa màn đêm bất tận, nàng là ánh trăng chẳng bao giờ tàn,
+
+Đôi mắt đỏ tựa hồng ngọc, khiến trái tim ta chẳng thể bình an.
+
+Nàng hỏi ta: "Ngươi có biết thế nào là chân ái?"
+
+Ta đáp: "Là khi hai bit cùng 1, tình yêu mới thành AND..."
+
+Nhưng tình yêu đâu chỉ có vậy, đôi khi cần một chút OR,
+
+Chỉ cần một trong hai còn thương, hy vọng vẫn chưa phai mờ.
+
+XOR là khi hai ta khác biệt, nhưng chẳng thể rời xa,
+
+NOT đảo ngược cả thế giới, nhưng tình cảm dành cho nàng vẫn vậy mà.
+
+Nàng ban cho ta một lời nguyền, khóa chặt trong từng byte,
+
+Muốn chạm đến trái tim nàng, hãy giải mã những bit còn lại.
+
+Đừng mong brute-force bằng tình yêu hay cầu nguyện dưới trăng,
+
+Hãy tìm ra flag, hỡi kẻ phàm nhân, trước khi nàng biến ngươi thành tro tàn.
+
+flag format: W1{...}

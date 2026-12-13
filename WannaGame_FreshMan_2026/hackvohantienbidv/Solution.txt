@@ -1,0 +1,13 @@
+Flag: "W1{3z_1nf1n1t3_m0n3y}"
+
+Solution:
+"import base64
+
+enc = [87, 8, 48, 88, 10, 2, 67, 1]
+key = "droid"
+part1 = "".join(chr(c ^ ord(key[i % len(key)])) for i, c in enumerate(enc))
+
+secret = "eTNuMG1fM3Qx"
+part2 = base64.b64decode(secret).decode()[::-1]
+
+print("W1{" + part1 + part2 + "}")"
