@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""
+numconv.py - Nhan dang va doi cac dang so (dung cho Reverse Engineering / CTF)
+
+Cach dung:
+    python numconv.py 0x30 -1 0b1010 255 'A'      # truyen thang tham so
+    python numconv.py                              # khong tham so -> che do nhap lien tuc
+
+Cac dang dau vao duoc nhan dang:
+    0x1F, 1Fh, $1F   -> hexadecimal
+    0b1010           -> binary
+    0o17, 017        -> octal (017 theo kieu C)
+    255, -42         -> decimal
+    ff, deadbeef     -> hex (khi co chu a-f ma khong co tien to)
+    'A', "ABCD"      -> ky tu / chuoi ASCII (ghep big-endian)
+"""
+import struct
+import sys
+
+WIDTHS = (8, 16, 32, 64)
+
+
+# ---------------------------------------------------------------- phan tich dau vao
+def parse_number(text):
+    """Tra ve (gia tri nguyen, ten dang nhan dang). Nem ValueError neu sai."""
+    raw = text.strip()
+
+    # Ky tu / chuoi trong dau nhay: 'A' hoac "ABCD"
+    if len(raw) >= 3 and raw[0] == raw[-1] and raw[0] in "'\"":
+        data = raw[1:-1].encode("utf-8")
+        return int.from_bytes(data, "big"), "ky tu/chuoi ASCII (ghep big-endian)"
+
+    s = raw.replace("_", "").replace(" ", "").lower()
+    sign = 1
+    if s.startswith("-"):
+        sign, s = -1, s[1:]
+    elif s.startswith("+"):
+        s = s[1:]
+    if not s:
+        raise ValueError("chuoi rong")
+
+    if s.startswith("0x"):
+        base, digits, name = 16, s[2:], "hexadecimal (tien to 0x)"
+    elif s.startswith("$"):
+        base, digits, name = 16, s[1:], "hexadecimal (tien to $)"
+    elif s.endswith("h") and len(s) > 1:
+        base, digits, name = 16, s[:-1], "hexadecimal (hau to h)"
+    elif s.startswith("0b"):
+        base, digits, name = 2, s[2:], "binary (tien to 0b)"
+    elif s.startswith("0o"):
+        base, digits, name = 8, s[2:], "octal (tien to 0o)"
+    elif s.isdigit():
+        if len(s) > 1 and s[0] == "0" and set(s) <= set("01234567"):
+            base, digits, name = 8, s[1:], "octal (so 0 dan dau kieu C)"
+        else:
+            base, digits, name = 10, s, "decimal"
+    else:
+        base, digits, name = 16, s, "hexadecimal (doan vi co chu a-f, khong co tien to)"
+
+    try:
+        return sign * int(digits, base), name
+    except ValueError:
+        raise ValueError(f"'{text}' khong hop le voi dang {name}")
+
+
+# ---------------------------------------------------------------- dinh dang
+def group4(bits):
+    """Chia chuoi bit thanh nhom 4 cho de doc: 00110000 -> 0011 0000"""
+    bits = bits.zfill((len(bits) + 3) // 4 * 4)
+    return " ".join(bits[i:i + 4] for i in range(0, len(bits), 4))
+
+
+def hex_bytes(raw, width, order):
+    """Liet ke cac byte cua gia tri raw (dang unsigned) theo thu tu 'little' hoac 'big'."""
+    b = raw.to_bytes(width // 8, order)
+    return " ".join(f"{x:02x}" for x in b)
+
+
+def print_basic(value, name):
+    print(f"Nhan dang : {name}")
+    print("-" * 60)
+    print(f"Decimal   : {value}")
+    print(f"Hex       : {'-' if value < 0 else ''}0x{abs(value):X}")
+    print(f"Binary    : {'-' if value < 0 else ''}0b {group4(bin(abs(value))[2:])}")
+    print(f"Octal     : {'-' if value < 0 else ''}0o{oct(abs(value))[2:]}"
+          f"  (kieu C: {'-' if value < 0 else ''}0{oct(abs(value))[2:]})")
+    print(f"So bit    : {abs(value).bit_length()} bit (khong tinh dau)")
+
+    if value > 0 and value & (value - 1) == 0:
+        print(f"Dac biet  : la luy thua cua 2 (2^{value.bit_length() - 1})")
+    if value > 0 and (value + 1) & value == 0:
+        print(f"Dac biet  : dang 2^{value.bit_length()} - 1 (mat na bit toan so 1)")
+
+
+def print_ascii(value):
+    if value < 0:
+        return
+    if value < 256:
+        ch = chr(value)
+        shown = repr(ch) if 32 <= value < 127 else "(khong in duoc)"
+        print(f"ASCII     : {shown}")
+    # thu doc nhu chuoi: 0x41424344 -> "ABCD"
+    n = max(1, (value.bit_length() + 7) // 8)
+    be = value.to_bytes(n, "big")
+    if n > 1 and all(32 <= x < 127 for x in be):
+        print(f"Chuoi     : '{be.decode()}' (doc tu byte cao -> thap)")
+        print(f"            '{be[::-1].decode()}' (thu tu trong bo nho little-endian)")
+
+
+def print_widths(value):
+    print()
+    print("Cac cach hieu theo do rong (two's complement, nhu trong ma may):")
+    shown = False
+    for w in WIDTHS:
+        lo, hi = -(1 << (w - 1)), (1 << w) - 1
+        if not (lo <= value <= hi):
+            continue
+        shown = True
+        mask = (1 << w) - 1
+        raw = value & mask                      # bieu dien bit that su trong thanh ghi
+        signed = raw - (1 << w) if raw >> (w - 1) else raw
+        print(f"\n[{w:2}-bit]")
+        print(f"  unsigned : {raw}")
+        print(f"  signed   : {signed}")
+        print(f"  hex      : 0x{raw:0{w // 4}X}")
+        print(f"  binary   : {group4(bin(raw)[2:].zfill(w))}")
+        print(f"  bytes LE : {hex_bytes(raw, w, 'little')}   (thu tu nam trong bo nho x86)")
+        print(f"  bytes BE : {hex_bytes(raw, w, 'big')}")
+        if w == 32:
+            f = struct.unpack("<f", raw.to_bytes(4, "little"))[0]
+            print(f"  float32  : {f!r}   (neu 4 byte nay la IEEE 754)")
+        if w == 64:
+            d = struct.unpack("<d", raw.to_bytes(8, "little"))[0]
+            print(f"  double   : {d!r}   (neu 8 byte nay la IEEE 754)")
+    if not shown:
+        print("  (gia tri vuot 64-bit, khong co cach hieu nao theo thanh ghi thuong dung)")
+
+
+def analyze(text):
+    try:
+        value, name = parse_number(text)
+    except ValueError as e:
+        print(f"Loi: {e}")
+        return
+    print("=" * 60)
+    print(f"Dau vao   : {text}")
+    print_basic(value, name)
+    print_ascii(value)
+    print_widths(value)
+    print()
+
+
+def main():
+    args = sys.argv[1:]
+    if args:
+        for a in args:
+            analyze(a)
+        return
+    print("Nhap so (hex/dec/bin/oct/ky tu). Go 'q' de thoat.")
+    while True:
+        try:
+            line = input("> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
+        if line.lower() in ("q", "quit", "exit"):
+            break
+        if line:
+            analyze(line)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,82 @@
+-Make Flag-
+"#include <bits/stdc++.h>
+using namespace std;
+
+#define fi first
+#define se second
+#define pb pop_back
+#define pub push_back
+#define __Trung_Hieu___ signed main()
+#define TIME (1.0 * clock() / CLOCKS_PER_SEC)
+#define mask(i) (1LL << (i))
+#define bit(n, i) (((n) >> (i)) & 1)
+#define all(v) v.begin(), v.end()
+#define vec(kdl) vector <kdl>
+#define ii(kdl1, kdl2) pair <kdl1, kdl2>
+#define vii(kdl1, kdl2) vector <pair <kdl1, kdl2>>
+#define For(i, l, r, up) for (int i = (l), _r = (r); i <= _r; i += up)
+#define Ford(i, r, l, dw) for (int i = (r), _l = (l); i >= _l; i -= dw)
+#define Rep(i, n) for (int i = 0, _n = (n); i < _n; ++i)
+template <typename T1, typename T2> bool minimize(T1 &a, T2 b) { if (a > b) { a = b; return true; } return false; }
+template <typename T1, typename T2> bool maximize(T1 &a, T2 b) { if (a < b) { a = b; return true; } return false; }
+
+typedef long long ll;
+typedef unsigned long long ull;
+const int MOD = (int) 1e9 + 7;
+const int N = (int) 1e6 + 7;
+
+/*-----------------------------------------------------------------------------------------------------------------*/
+
+char switchBits(char ch, int idx1, int idx2) {
+    uint8_t hc = (uint8_t) ch;
+
+    // Tách riêng giá trị bit tại p1 và p2 (chỉ trả về 0 hoặc 1)
+    uint8_t bit1 = bit(hc, idx1);
+    uint8_t bit2 = bit(hc, idx2);
+
+    // Xóa vị trí p1 và p2 trên byte gốc
+    uint8_t rest = hc & ~((1 << idx1) | (1 << idx2));
+
+    // Tráo vị trí: bit1 chuyển sang idx2, bit2 chuyển sang idx1
+    return (char) (rest | (bit1 << idx2) | (bit2 << idx1));
+}
+
+char unscramble(char ch) {
+    char res = ch;
+    res = switchBits(res, 6, 7);
+    res = switchBits(res, 2, 5);
+    res = switchBits(res, 3, 4);
+    res = switchBits(res, 0, 1);
+    res = switchBits(res, 4, 7);
+    res = switchBits(res, 5, 6);
+    res = switchBits(res, 0, 3);
+    res = switchBits(res, 1, 2);
+    return res;
+}
+
+__Trung_Hieu___ {
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr); cout.tie(nullptr);
+    //freopen(".inp", "r", stdin);
+    //freopen(".out", "w", stdout);
+    freopen("Input.txt", "r", stdin);
+    freopen("Output.txt", "w", stdout);
+    //freopen("TEST.inp", "r", stdin);
+    //freopen("TEST.out", "w", stdout);
+
+    vec(uint8_t) expected = {0xF4, 0xC0, 0x97, 0xF0, 0x77, 0x97, 0xC0, 
+                            0xE4, 0xF0, 0x77, 0xA4, 0xD0, 0xC5, 0x77, 
+                            0xF4, 0x86, 0xD0, 0xA5, 0x45, 0x96, 0x27, 
+                            0xB5, 0x77, 0xB4, 0xD0, 0xA5, 0xC2, 0xE1, 
+                            0xE0, 0xC0, 0xF0, 0xB4 }; 
+
+    string ans = "academy{";
+    for (uint8_t x : expected) 
+        ans += unscramble((char) x);
+    ans += "}"; cout << ans;
+
+    cerr << "Time elapsed: " << TIME << " s." << endl;
+    return (0 ^ 0);
+}"
+
+Flag: academy{s0m3_m0r3_b1t_sh1fTiNg_c1f86203c}

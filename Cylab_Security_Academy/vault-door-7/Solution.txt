@@ -1,0 +1,83 @@
+-Make Flag-
+"#include <bits/stdc++.h>
+using namespace std;
+
+#define fi first
+#define se second
+#define pb pop_back
+#define pub push_back
+#define __Trung_Hieu___ signed main()
+#define TIME (1.0 * clock() / CLOCKS_PER_SEC)
+#define mask(i) (1LL << (i))
+#define bit(n, i) (((n) >> (i)) & 1)
+#define all(v) v.begin(), v.end()
+#define vec(kdl) vector <kdl>
+#define ii(kdl1, kdl2) pair <kdl1, kdl2>
+#define vii(kdl1, kdl2) vector <pair <kdl1, kdl2>>
+#define For(i, l, r, up) for (int i = (l), _r = (r); i <= _r; i += up)
+#define Ford(i, r, l, dw) for (int i = (r), _l = (l); i >= _l; i -= dw)
+#define Rep(i, n) for (int i = 0, _n = (n); i < _n; ++i)
+template <typename T1, typename T2> bool minimize(T1 &a, T2 b) { if (a > b) { a = b; return true; } return false; }
+template <typename T1, typename T2> bool maximize(T1 &a, T2 b) { if (a < b) { a = b; return true; } return false; }
+
+typedef long long ll;
+typedef unsigned long long ull;
+const int MOD = (int) 1e9 + 7;
+const int N = (int) 1e6 + 7;
+
+/*-----------------------------------------------------------------------------------------------------------------*/
+
+__Trung_Hieu___ {
+    ios_base::sync_with_stdio(false);
+    cin.tie(nullptr); cout.tie(nullptr);
+    //freopen(".inp", "r", stdin);
+    //freopen(".out", "w", stdout);
+    freopen("Input.txt", "r", stdin);
+    freopen("Output.txt", "w", stdout);
+    //freopen("TEST.inp", "r", stdin);
+    //freopen("TEST.out", "w", stdout);
+
+    string ans = "academy{";
+
+    // public int[] passwordToIntArray(String hex) {
+    //     int[] x = new int[8];
+    //     byte[] hexBytes = hex.getBytes();
+    //     for (int i=0; i<8; i++) {
+    //         x[i] = hexBytes[i*4]   << 24
+    //              | hexBytes[i*4+1] << 16
+    //              | hexBytes[i*4+2] << 8
+    //              | hexBytes[i*4+3];
+    //     }
+    //     return x;
+    // }
+
+    // public boolean checkPassword(String password) {
+    //     if (password.length() != 32) {
+    //         return false;
+    //     }
+    //     int[] x = passwordToIntArray(password);
+    //     return x[0] == 1096770097
+    //         && x[1] == 1952395366
+    //         && x[2] == 1600270708
+    //         && x[3] == 1601398833
+    //         && x[4] == 1716808014
+    //         && x[5] == 1734293601
+    //         && x[6] == 1717843045
+    //         && x[7] == 1647785783;
+    // }
+
+    vec(int) x = {1096770097, 1952395366, 1600270708, 1601398833, 1716808014, 1734293601, 1717843045, 1647785783};
+    for(int i : x) {
+        ans += (char) ((i >> 24) & 0xFF); //(i >> 24 là để dịch chuyển tới bit thứ 24 và & 0xFF để lấy 8 bit tính từ bit thứ 24)
+        ans += (char) ((i >> 16) & 0xFF); //(i >> 16 là để dịch chuyển tới bit thứ 16 và & 0xFF để lấy 8 bit tính từ bit thứ 16)
+        ans += (char) ((i >> 8) & 0xFF); //(i >> 8 là để dịch chuyển tới bit thứ 8 và & 0xFF để lấy 8 bit tính từ bit thứ 8)
+        ans += (char) (i & 0xFF); (& 0xFF để lấy 8 bit tính từ bit thứ 0)
+    }
+
+    ans += "}"; cout << ans;
+
+    cerr << "Time elapsed: " << TIME << " s." << endl;
+    return (0 ^ 0);
+}"
+
+Flag: academy{A_b1t_0f_b1t_sh1fTiNg_8afd4eb777}
